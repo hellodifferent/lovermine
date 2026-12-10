@@ -635,6 +635,25 @@
     gap: 1.25rem;
   }
 
+  [data-theme-header] .header-dropdown {
+    width: max-content;
+    min-width: 100%;
+    max-width: min(20rem, 90vw);
+    padding: 0.75rem 1.25rem;
+    border: 1px solid currentColor;
+    text-align: left;
+  }
+
+  [data-theme-header] .header-dropdown-links a,
+  [data-theme-header] .header-dropdown-links span {
+    display: block;
+    padding: 0.35rem 0;
+  }
+
+  [data-theme-header] .header-dropdown-children {
+    padding-left: 0.75rem;
+  }
+
 
   [data-theme-footer] section[class*="border-b-gridline"] {
     border-bottom: none !important;
