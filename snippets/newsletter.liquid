@@ -61,7 +61,7 @@
               class="{% if compact %}footer-newsletter-submit{% else %}theme-link theme-link--no-arrow ml-4 shrink-0 py-1 leading-[inherit] hover:text-scheme-accent{% endif %}"
               type="submit"
               name="commit"
-              id="Subscribe-{{ section_id }}"
+              id="{% if compact %}Subscribe-{{ section_id }}{% else %}Subscribe{% endif %}"
             >
               {% if compact %}<span class="sr-only">Subscribe</span>{% render 'icon-arrow-right' %}{% else %}SEND{% endif %}
             </button>
