@@ -59,6 +59,11 @@
                   {{ shop.name }}
                 {% endif %}
               {%- when 'text' -%}
+                {% if block.settings.brand_logo != blank %}
+                  <div class="footer-brand-logo" style="max-width: {{ block.settings.brand_logo_width }}px;">
+                    {{ block.settings.brand_logo | image_url: width: 500 | image_tag: widths: '100, 150, 250, 500', loading: 'lazy', alt: shop.name }}
+                  </div>
+                {% endif %}
                 {% if block.settings.heading != '' %}
                   <h2 class="footer-column-heading {{ section.settings.block_heading_font }} break-word text-base">
                     {{ block.settings.heading }}
@@ -174,6 +179,8 @@
   .footer-top-border { border-top: 1px solid currentColor; }
   .footer-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--footer-column-gap); max-width: var(--footer-max-width); margin-inline: auto; }
   .footer-column { min-width: 0; overflow-wrap: anywhere; }
+  .footer-brand-logo { margin-bottom: 1.25rem; }
+  .footer-brand-logo img { display: block; width: 100%; height: auto; }
   .footer-column-heading { min-height: 1.5em; margin-bottom: 1.25rem; font-size: 1em; }
   .footer-column .footer-menu-links, .footer-column .footer-social-block ul { display: grid; gap: .65rem; list-style: none; padding: 0; margin: 0; }
   .footer-column .footer-menu-links > li, .footer-column .footer-social-block ul > li { margin: 0; }
@@ -396,8 +403,23 @@
     },
     {
       "type": "text",
-      "name": "Text",
+      "name": "Brand / text",
       "settings": [
+        {
+          "type": "image_picker",
+          "id": "brand_logo",
+          "label": "Logo (optional)"
+        },
+        {
+          "type": "range",
+          "id": "brand_logo_width",
+          "label": "Logo width",
+          "min": 50,
+          "max": 250,
+          "step": 5,
+          "unit": "px",
+          "default": 120
+        },
         {
           "type": "text",
           "id": "heading",
