@@ -1,73 +1,55 @@
 {%- liquid
   assign section_color = section.settings.color_scheme
   assign collection = section.settings.collection
-  assign product_limit = section.settings.grid | times: section.settings.rows
   assign products_per_row = section.settings.grid
   assign products_per_row_mobile = section.settings.grid_mobile | plus: 0
+  assign product_limit = products_per_row | times: section.settings.rows
+  assign carousel = false
+  if section.settings.display == 'carousel'
+    assign carousel = true
+    assign product_limit = section.settings.product_limit
+  endif
   assign show_view_all = section.settings.show_view_all
   assign enable_quick_buy = section.settings.enable_quick_buy
   assign quick_buy_button_classes = section.settings.quick_buy_button_style
   assign view_all_text = 'collections.general.view_all' | t
-  assign counter = 0
-  assign grid_cols = 12
-
-  case products_per_row
-    when 2
-      assign desktop_col_span = 'lg:col-span-6'
-      assign sizes = '(min-width: 1024px) calc(100vw / 12 * 6)'
-    when 3
-      assign desktop_col_span = 'lg:col-span-4'
-      assign sizes = '(min-width: 1024px) calc(100vw / 12 * 4)'
-    when 4
-      assign desktop_col_span = 'lg:col-span-3'
-      assign sizes = '(min-width: 1024px) calc(100vw / 12 * 3)'
-    when 5
-      assign grid_cols = 10
-      assign desktop_col_span = 'lg:col-span-2'
-      assign sizes = '(min-width: 1024px) calc(100vw / 10 * 2)'
-  endcase
-
-  case products_per_row_mobile
-    when 1
-      assign mobile_col_span = 'col-span-2'
-      assign sizes = sizes | append: ', 50vw'
-    when 2
-      assign mobile_col_span = 'col-span-1'
-      assign sizes = sizes | append: ', 100vw'
-  endcase
-
-  assign desktop_grid_class = 'lg:grid-cols-' | append: grid_cols
+  assign desktop_size = 100.0 | divided_by: products_per_row | round: 2
+  assign mobile_size = 100.0 | divided_by: products_per_row_mobile | round: 2
+  assign sizes = '(min-width: 1024px) ' | append: desktop_size | append: 'vw, ' | append: mobile_size | append: 'vw'
 -%}
 
 <section
-  class="featured-collection border-b-gridline border-gridline-color"
+  class="featured-collection featured-collection-products border-b-gridline border-gridline-color"
   data-color-scheme="{{ section_color }}"
+  style="--collection-columns: {{ products_per_row_mobile }}; --collection-columns-desktop: {{ products_per_row }}; --collection-gap-mobile: {{ section.settings.card_gap_mobile }}px; --collection-gap-desktop: {{ section.settings.card_gap_desktop }}px;"
 >
   {% liquid
     if section.settings.title != ''
       render 'section-title', title: section.settings.title, show_link: show_view_all, link_text: view_all_text, link_url: collection.url, section_color: section_color
     endif
   %}
-
-  <div class="bg-scheme-background">
-    <ul class="grid grid-cols-2 {{ desktop_grid_class }} gap-gutter bg-gridline-color">
+  <div class="bg-scheme-background featured-collection-inner">
+    {% if carousel %}
+      <data-island
+        x-data="Slideshow({ autoplay: false, mode: 'carousel', gap: 'var(--collection-card-gap)' })"
+        class="splide featured-collection-slider"
+        aria-label="{{ section.settings.title | default: collection.title | default: 'Featured collection' | escape }}"
+      >
+        <div class="splide__track">
+    {% endif %}
+    <ul class="{% if carousel %}splide__list{% else %}featured-collection-grid{% endif %}">
       {% for product in collection.products limit: product_limit %}
         {% liquid
-          assign counter = counter | plus: 1
-
+          assign loading = 'lazy'
+          assign preload = false
           if section.index <= 3 and forloop.index <= products_per_row_mobile
             assign loading = 'eager'
-          else
-            assign loading = 'lazy'
           endif
-
           if section.index == 1 and forloop.first
             assign preload = true
-          else
-            assign preload = false
           endif
         %}
-        <li class="{{ mobile_col_span }} {{ desktop_col_span }} bg-scheme-background text-scheme-text">
+        <li class="{% if carousel %}splide__slide{% endif %} featured-collection-card bg-scheme-background text-scheme-text">
           {% if section.settings.product_tile_type == 'text_overlay' %}
             {%- render 'product-tile-text-overlay',
               product: product,
@@ -92,63 +74,41 @@
         </li>
       {% else %}
         {% for i in (1..product_limit) %}
-          <li class="{{ mobile_col_span }} {{ desktop_col_span }} bg-scheme-background text-scheme-text">
+          <li class="{% if carousel %}splide__slide{% endif %} featured-collection-card bg-scheme-background text-scheme-text">
             <a href="#" class="block">
               {% capture current %}{% cycle 1, 2, 3, 4, 5, 6 %}{% endcapture %}
-              <div class="border-b-gridline border-gridline-color {% unless settings.fill_image_to_border_edge %}}p-2 lg:p-4{% endunless %}">
+              <div class="border-b-gridline border-gridline-color {% unless settings.fill_image_to_border_edge %}p-2 lg:p-4{% endunless %}">
                 <div>
-                  {{
-                    'product-'
-                    | append: current
-                    | placeholder_svg_tag: 'text-scheme-placeholder-foreground bg-scheme-placeholder-background fill-current'
-                  }}
+                  {{ 'product-' | append: current | placeholder_svg_tag: 'text-scheme-placeholder-foreground bg-scheme-placeholder-background fill-current' }}
                 </div>
               </div>
               <div class="flex justify-between p-4">
-                <p class="w-3/4">
-                  {{ 'homepage.onboarding.product_title' | t }}
-                </p>
+                <p class="w-3/4">{{ 'homepage.onboarding.product_title' | t }}</p>
                 <p>
-                  {% if settings.currency_code_enabled == true -%}
+                  {% if settings.currency_code_enabled %}
                     {{- 1999 | money_without_currency -}}
-                  {%- else -%}
+                  {% else %}
                     {{- 1999 | money_without_currency -}}
-                  {%- endif %}
+                  {% endif %}
                 </p>
               </div>
             </a>
           </li>
         {% endfor %}
       {% endfor %}
-      {%- if collection.products.size > 0 -%}
-        {%- liquid
-          assign items_on_last_row = counter | modulo: products_per_row
-          assign col_span = grid_cols | divided_by: products_per_row
-          assign placeholder_width = products_per_row | minus: items_on_last_row | times: col_span
-          assign items_on_last_row_mobile = counter | modulo: products_per_row_mobile
-          assign col_span_mobile = 2 | divided_by: products_per_row_mobile
-          assign placeholder_width_mobile = products_per_row_mobile | minus: items_on_last_row_mobile | times: col_span_mobile
-        -%}
-        {%- if items_on_last_row != 0 -%}
-          <li
-            style="--placeholder-width: {{ placeholder_width }};"
-            class="absolute hidden bg-scheme-background lg:static lg:col-span-placeholder-width lg:block"
-            aria-hidden="true"
-            role="presentation"
-          ></li>
-        {%- endif -%}
-        {%- if items_on_last_row_mobile != 0 -%}
-          <li
-            style="--placeholder-width-mobile: {{ placeholder_width_mobile }};"
-            class="col-span-placeholder-width-mobile block bg-scheme-background lg:absolute lg:hidden"
-            aria-hidden="true"
-            role="presentation"
-          ></li>
-        {%- endif -%}
-      {%- endif -%}
     </ul>
+    {% if carousel %}
+        </div>
+        <div class="featured-collection-slider-controls no-js:hidden">
+          <ul class="splide__pagination"></ul>
+          <div class="splide__arrows">
+            <button type="button" class="splide__arrow splide__arrow--prev w-8" aria-label="{{ 'sections.slideshow.previous_slide' | t }}">{% render 'icon-arrow-left' %}</button>
+            <button type="button" class="splide__arrow splide__arrow--next w-8" aria-label="{{ 'sections.slideshow.next_slide' | t }}">{% render 'icon-arrow-right' %}</button>
+          </div>
+        </div>
+      </data-island>
+    {% endif %}
   </div>
-
   {%- render 'view-all',
     title: section.settings.title,
     show_link: show_view_all,
@@ -157,6 +117,41 @@
     section_color: section_color
   -%}
 </section>
+
+{% style %}
+  .featured-collection-products {
+    --collection-visible: var(--collection-columns);
+    --collection-card-gap: var(--collection-gap-mobile);
+  }
+  .featured-collection-inner { padding-inline: var(--section-horizontal-spacing); }
+  .featured-collection-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--collection-visible), minmax(0, 1fr));
+    gap: var(--collection-card-gap);
+  }
+  .featured-collection-card { min-width: 0; }
+  .featured-collection-slider .splide__slide {
+    width: calc((100% - (var(--collection-visible) - 1) * var(--collection-card-gap)) / var(--collection-visible));
+  }
+  .featured-collection-slider:not(.is-initialized) { visibility: visible; }
+  .featured-collection-slider:not(.is-initialized) .splide__list {
+    display: flex;
+    gap: var(--collection-card-gap);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .featured-collection-slider:not(.is-initialized) .splide__slide { scroll-snap-align: start; }
+  .featured-collection-slider-controls { display: flex; justify-content: space-between; align-items: center; margin-top: .75rem; }
+  .featured-collection-slider-controls .splide__pagination { position: static; }
+  .featured-collection-slider-controls .splide__arrows { display: flex; gap: .5rem; margin-left: auto; }
+  .featured-collection-slider:not(.is-overflow) .featured-collection-slider-controls { display: none; }
+  @media (min-width: 1024px) {
+    .featured-collection-products {
+      --collection-visible: var(--collection-columns-desktop);
+      --collection-card-gap: var(--collection-gap-desktop);
+    }
+  }
+{% endstyle %}
 
 {% schema %}
 {
@@ -197,9 +192,34 @@
       "default": "standard"
     },
     {
+      "type": "select",
+      "id": "display",
+      "label": "Layout",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid"
+        },
+        {
+          "value": "carousel",
+          "label": "Carousel"
+        }
+      ],
+      "default": "grid"
+    },
+    {
+      "type": "range",
+      "id": "product_limit",
+      "label": "Total products (carousel)",
+      "min": 1,
+      "max": 25,
+      "step": 1,
+      "default": 8
+    },
+    {
       "type": "range",
       "id": "grid",
-      "label": "Products per row",
+      "label": "Visible products on desktop",
       "min": 2,
       "max": 5,
       "step": 1,
@@ -208,7 +228,7 @@
     {
       "type": "range",
       "id": "rows",
-      "label": "Rows",
+      "label": "Rows (grid only)",
       "min": 1,
       "max": 5,
       "step": 1,
@@ -217,7 +237,7 @@
     {
       "type": "radio",
       "id": "grid_mobile",
-      "label": "Products per row on mobile",
+      "label": "Visible products on mobile",
       "options": [
         {
           "value": "1",
@@ -226,9 +246,37 @@
         {
           "value": "2",
           "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
         }
       ],
       "default": "1"
+    },
+    {
+      "type": "range",
+      "id": "card_gap_desktop",
+      "label": "Space between products on desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "card_gap_mobile",
+      "label": "Space between products on mobile",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 12
     },
     {
       "type": "checkbox",
