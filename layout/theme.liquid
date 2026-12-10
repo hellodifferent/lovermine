@@ -111,24 +111,6 @@
       {{ content_for_layout }}
     </main>
 
-    {% unless template.name == 'index' or template.name == 'cart' or template.name == 'page' or template.name == 'product' or template.name == 'collection' or template.suffix == 'information-pages' %}
-      <script>
-        (function() {
-          function setPageHeaderOffset() {
-            var header = document.querySelector('[data-theme-header]');
-            var firstSection = document.querySelector('#MainContent > .shopify-section:first-child');
-            if (header && firstSection) {
-              var headerHeight = header.getBoundingClientRect().height;
-              if (headerHeight > 0) {
-                firstSection.style.paddingTop = headerHeight + 'px';
-              }
-            }
-          }
-          setPageHeaderOffset();
-          window.addEventListener('resize', setPageHeaderOffset);
-        })();
-      </script>
-    {% endunless %}
 
     {% liquid
       sections 'footer-group'
