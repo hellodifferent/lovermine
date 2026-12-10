@@ -167,10 +167,12 @@
       <data-island
         x-data="{ expanded: false }"
         @focusout="if ($event.relatedTarget && !$el.contains($event.relatedTarget)) expanded = false"
-        class="no-js-focus-wrapper flex self-stretch"
+        class="no-js-focus-wrapper flex self-stretch{% if section.settings.dropdown_style == 'vertical' %} relative header-dropdown-wrapper{% endif %}"
+        @keydown.escape.stop="expanded = false; $refs.menuToggle.focus()"
       >
         <button
           class="inline-flex {{ item_spacing }} items-center uppercase header-toplevel"
+          x-ref="menuToggle"
           @click="expanded = !expanded"
           :aria-expanded="expanded ? true : 'false'"
           aria-controls="menu{{ counter }}"
@@ -195,8 +197,8 @@
         </button>
         <div
           id="menu{{ counter }}"
-          class="no-js-focus-container absolute bottom-auto left-0 top-full z-20 w-full bg-scheme-background text-scheme-text"
-          style="border-top: 1px solid #AF222F; border-bottom: 1px solid #AF222F;"
+          class="no-js-focus-container absolute bottom-auto left-0 top-full z-20 bg-scheme-background text-scheme-text{% if section.settings.dropdown_style == 'vertical' %} header-dropdown{% else %} w-full{% endif %}"
+          {% unless section.settings.dropdown_style == 'vertical' %}style="border-top: 1px solid #AF222F; border-bottom: 1px solid #AF222F;"{% endunless %}
           x-cloak
           x-show="expanded"
           x-transition:enter="transition ease duration-200 motion-reduce:duration-0"
@@ -205,9 +207,32 @@
           x-transition:leave="transition ease duration-200 motion-reduce:duration-0"
           x-transition:leave-start="opacity-100"
           x-transition:leave-end="opacity-0"
-          @click.outside.prevent="expanded = false"
+          @click.outside="expanded = false"
           data-color-scheme="{{ section_color }}"
         >
+          {% if section.settings.dropdown_style == 'vertical' %}
+            <ul class="header-dropdown-links">
+              {% if link_all and link.url != '#' %}
+                <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+              {% endif %}
+              {% for child_link in link.links %}
+                <li>
+                  {% if child_link.links == blank or link_all %}
+                    <a href="{{ child_link.url }}">{{ child_link.title }}</a>
+                  {% else %}
+                    <span>{{ child_link.title }}</span>
+                  {% endif %}
+                  {% if child_link.links != blank %}
+                    <ul class="header-dropdown-children">
+                      {% for grandchild_link in child_link.links %}
+                        <li><a href="{{ grandchild_link.url }}">{{ grandchild_link.title }}</a></li>
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
           <div class="{{ dropdown_wrapper_class }} {{ dropdown_text_align }}">
             {%- if child_menu != blank and grandchild_menu == blank -%}
               <ul class="flex gap-4 {{ item_spacing }} {{ single_level_menu_flex_justify }}">
@@ -242,6 +267,7 @@
               </div>
             {%- endif -%}
           </div>
+          {% endif %}
         </div>
       </data-island>
     {%- endcapture -%}
