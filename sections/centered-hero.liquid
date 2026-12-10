@@ -1,6 +1,6 @@
 {%- liquid
   assign section_color = section.settings.color_scheme
-  assign first_image = section.blocks.first.settings.image
+  assign first_image = section.blocks.first.settings.image | default: section.blocks.first.settings.image_mobile
   assign first_mobile_image = section.blocks.first.settings.image_mobile | default: first_image
   assign desktop_ratio = first_image.aspect_ratio | default: 1.5
   assign mobile_ratio = first_mobile_image.aspect_ratio | default: desktop_ratio
@@ -91,6 +91,7 @@
   .centered-hero-slideshow:not(.is-initialized) { visibility: visible; }
   .centered-hero-slideshow:not(.is-initialized) .splide__slide:not(:first-child) { display: none; }
   .centered-hero-controls { display: flex; align-items: center; justify-content: center; gap: .75rem; margin-top: .5rem; }
+  html.no-js .centered-hero-controls { display: none; }
   .centered-hero-controls .splide__pagination { position: static; }
   .centered-hero-controls .splide__arrows { display: flex; gap: .5rem; }
   .centered-hero-control { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; }
