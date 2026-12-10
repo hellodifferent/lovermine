@@ -32,43 +32,18 @@
   data-color-scheme="{{ section_color }}"
 >
   <div id="main-page-content-{{ section.id }}" class="px-section-horizontal-spacing py-section-vertical-spacing" style="padding-left: {{ section.settings.horizontal_padding }}; padding-right: {{ section.settings.horizontal_padding }};">
-  <script>
-    (function() {
-      {% if template.suffix == 'information-pages' %}
-        function applyInfoPadding() {
-          var header = document.querySelector('[data-theme-header]');
-          if (!header) return false;
-          var h = header.getBoundingClientRect().height;
-          if (h <= 0) return false;
-          var extra = window.innerWidth >= 1024 ? '8rem' : 'var(--spacing)';
-          var pt = 'calc(' + h + 'px + ' + extra + ')';
-          document.querySelectorAll('#MainContent .shopify-section').forEach(function(s, index) {
-            s.style.paddingTop = window.innerWidth >= 1024 || index === 0 ? pt : '0';
-          });
-          return true;
-        }
-        var _attempts = 0;
-        var _timer = setInterval(function() {
-          if (applyInfoPadding() || ++_attempts >= 40) clearInterval(_timer);
-        }, 50);
-        window.addEventListener('resize', applyInfoPadding);
-      {% else %}
-        function setPagePadding() {
-          var header = document.querySelector('[data-theme-header]');
-          var el = document.getElementById('main-page-content-{{ section.id }}');
-          if (header && el) {
-            var headerHeight = header.getBoundingClientRect().height;
-            if (headerHeight > 0) {
-              var extra = window.innerWidth >= 1024 ? '8rem' : 'var(--spacing)';
-              el.style.paddingTop = 'calc(' + headerHeight + 'px + ' + extra + ')';
-            }
-          }
-        }
-        document.addEventListener('DOMContentLoaded', setPagePadding);
-        window.addEventListener('resize', setPagePadding);
-      {% endif %}
-    })();
-  </script>
+  {% style %}
+    #main-page-content-{{ section.id }} { padding-top: var(--spacing); }
+    @media (min-width: 1024px) {
+      #main-page-content-{{ section.id }} { padding-top: 8rem; }
+    }
+    {% if template.suffix == 'information-pages' %}
+      @media (min-width: 1024px) {
+        #MainContent > .shopify-section { padding-top: 8rem; }
+        #main-page-content-{{ section.id }} { padding-top: 0; }
+      }
+    {% endif %}
+  {% endstyle %}
     <div id="page-content-inner-{{ section.id }}">
       <div class="mb-10{%- if section.settings.content_position == 'lg:justify-center' %} text-center{%- endif -%}">
         <h1 class="font-heading break-word text-heading-feature page-title-block">
