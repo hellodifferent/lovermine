@@ -1,9 +1,9 @@
 {%- assign form_id = 'Contact-' | append: section_id -%}
 <section
-  class="border-b-gridline border-gridline-color bg-scheme-background py-section-vertical-spacing text-scheme-text"
+  class="{% if compact %}footer-newsletter{% else %}border-b-gridline border-gridline-color bg-scheme-background py-section-vertical-spacing{% endif %} text-scheme-text"
   data-color-scheme="{{ section_color }}"
 >
-  <div class="mx-auto flex flex-col items-center px-section-horizontal-spacing text-center">
+  <div class="{% if compact %}footer-newsletter-content{% else %}mx-auto flex flex-col items-center px-section-horizontal-spacing text-center{% endif %}">
 
     {% if section_image != blank %}
       <div class="mb-8 w-full max-w-2xl" style="margin-top: var(--spacing-double);">
@@ -19,7 +19,7 @@
 
     <div class="{{ text_size_class }} max-w-2xl">
       {% if section_title != blank %}
-        <h2 class="font-heading text-heading-standard">
+        <h2 class="{% if compact %}footer-column-heading{% else %}font-heading text-heading-standard{% endif %}">
           {{ section_title | escape }}
         </h2>
       {% endif %}
@@ -31,7 +31,7 @@
       {% endif %}
     </div>
 
-    <div class="mt-8 w-full max-w-2xl">
+    <div class="{% if compact %}mt-6{% else %}mt-8 w-full max-w-2xl{% endif %}">
       {% form 'customer', id: form_id %}
         {% if form.errors and template.suffix != 'contact' %}
           {{ form.errors | default_errors }}
@@ -52,17 +52,18 @@
               name="contact[email]"
               id="Email-{{ section_id }}"
               value="{% if customer.email != blank %}{{ customer.email }}{% endif %}"
-              placeholder="{{ 'general.newsletter_form.email_placeholder' | t }}"
+              placeholder="{% if placeholder != blank %}{{ placeholder | escape }}{% else %}{{ 'general.newsletter_form.email_placeholder' | t }}{% endif %}"
+              required
               autocorrect="off"
               autocapitalize="off"
             >
             <button
-              class="theme-link theme-link--no-arrow ml-4 shrink-0 py-1 leading-[inherit] hover:text-scheme-accent"
+              class="{% if compact %}footer-newsletter-submit{% else %}theme-link theme-link--no-arrow ml-4 shrink-0 py-1 leading-[inherit] hover:text-scheme-accent{% endif %}"
               type="submit"
               name="commit"
-              id="Subscribe"
+              id="Subscribe-{{ section_id }}"
             >
-              SEND
+              {% if compact %}<span class="sr-only">Subscribe</span>{% render 'icon-arrow-right' %}{% else %}SEND{% endif %}
             </button>
           </div>
         {% endif %}
@@ -71,3 +72,10 @@
 
   </div>
 </section>
+
+{% if compact %}
+  {% style %}
+    .footer-newsletter-submit { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; margin-left: .75rem; width: 2.75rem; height: 2.75rem; border: 1px solid currentColor; }
+    .footer-newsletter-submit svg { width: 1rem; height: 1rem; }
+  {% endstyle %}
+{% endif %}
