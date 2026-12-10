@@ -2365,6 +2365,10 @@ var slideshow_default = ({
     if (this.mode === "carousel") {
       options.autoWidth = true;
     }
+    if (this.mode === "fade") {
+      options.type = "fade";
+      options.drag = false;
+    }
     if (this.gap) {
       options.gap = this.gap;
     }
