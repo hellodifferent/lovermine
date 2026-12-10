@@ -38,6 +38,9 @@
       #main-page-content-{{ section.id }} { padding-top: 8rem; }
     }
     {% if template.suffix == 'information-pages' %}
+      @media (max-width: 1023px) {
+        #MainContent > .shopify-section:first-child { padding-top: var(--spacing); }
+      }
       @media (min-width: 1024px) {
         #MainContent > .shopify-section { padding-top: 8rem; }
         #main-page-content-{{ section.id }} { padding-top: 0; }
