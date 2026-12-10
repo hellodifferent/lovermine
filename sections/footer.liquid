@@ -1,64 +1,31 @@
 {%- liquid
   assign section_color = section.settings.color_scheme
-
   assign locale_selector = false
   assign country_selector = false
-
   if section.settings.show_country_selector and localization.available_countries.size > 1
     assign country_selector = true
   endif
-
   if section.settings.show_locale_selector and shop.published_locales.size > 1
     assign locale_selector = true
   endif
-
-  assign show_grid_border = section.settings.show_grid_border
-  assign block_count = section.blocks.size
-
-  assign desktop_grid_cols = 12
-  case block_count
-    when 1
-      assign desktop_col_span = 12
-    when 2
-      assign desktop_col_span = 6
-    when 3
-      assign desktop_col_span = 4
-    when 4
-      assign desktop_col_span = 3
-    when 5
-      assign desktop_col_span = 2
-      assign desktop_grid_cols = 10
-  endcase
+  assign newsletter_blocks = section.blocks | where: 'type', 'newsletter'
+  assign column_count = section.blocks.size | plus: newsletter_blocks.size
+  if section.settings.show_newsletter and newsletter_blocks.size == 0
+    assign column_count = column_count | plus: 2
+  endif
 -%}
 
-<div style="background-color: #F8F7F2; padding-top: 3rem;"></div>
 <footer
-  class="bg-scheme-background text-scheme-text"
+  class="lovermine-footer bg-scheme-background text-scheme-text{% if section.settings.uppercase_links %} footer-uppercase{% endif %}"
   data-color-scheme="{{ section_color }}"
   data-theme-footer
+  style="--footer-columns: {{ column_count | at_least: 1 }}; --footer-max-width: {{ section.settings.content_max_width }}px; --footer-column-gap: {{ section.settings.column_gap }}px; --footer-padding-top: {{ section.settings.padding_top }}px; --footer-padding-bottom: {{ section.settings.padding_bottom }}px;"
 >
-  {% if section.settings.show_newsletter %}
-    {% render 'newsletter',
-      section_color: section.settings.newsletter_color_scheme,
-      text_size_class: 'text-base',
-      section_title: section.settings.newsletter_section_title,
-      subheading: section.settings.newsletter_subheading,
-      section_image: section.settings.newsletter_image,
-      section_id: section.id
-    %}
-  {% endif %}
-  {% if section.blocks.size > 0 %}
-    <div style="border-top: 1px solid #AF222F; margin-top: 3rem;">
-      <div
-        class="grid lg:grid-cols-var"
-        style="--grid-cols: {{ desktop_grid_cols }};"
-      >
+  {% if column_count > 0 %}
+    <div class="footer-columns-wrapper{% if section.settings.show_grid_border %} footer-top-border{% endif %}">
+      <div class="footer-columns">
         {%- for block in section.blocks -%}
-          <div
-            class="break-word bg-scheme-background px-section-horizontal-spacing py-section-vertical-spacing text-scheme-text lg:col-span-var"
-            style="--col-span: {{ desktop_col_span }};"
-            {{ block.shopify_attributes }}
-          >
+          <div class="footer-column footer-column--{{ block.type }}{% if block.type == 'newsletter' and section.settings.newsletter_divider %} footer-newsletter-divider{% endif %}" {{ block.shopify_attributes }}>
             {%- case block.type -%}
               {%- when 'logo' -%}
                 {%- liquid
@@ -93,7 +60,7 @@
                 {% endif %}
               {%- when 'text' -%}
                 {% if block.settings.heading != '' %}
-                  <h2 class="{{ section.settings.block_heading_font }} break-word mb-4 text-base">
+                  <h2 class="footer-column-heading {{ section.settings.block_heading_font }} break-word text-base">
                     {{ block.settings.heading }}
                   </h2>
                 {% endif %}
@@ -101,54 +68,61 @@
                   {{ block.settings.text }}
                 </div>
               {%- when 'menu' -%}
-                <div>
-                  {% assign link_list = block.settings.main_linklist %}
-                  <ul class="footer-menu-links list-none space-y-4 lg:flex lg:flex-wrap lg:space-y-0">
-                    {% for link in linklists[link_list].links %}
-                      <li>
-                        <a
-                          href="{{ link.url }}"
-                          class="hover:text-scheme-accent"
-                        >
-                          {{ link.title }}
-                        </a>
-                      </li>
-                    {% endfor %}
-                  </ul>
-                </div>
+                {%- assign menu = block.settings.main_linklist -%}
+                {% if block.settings.show_heading %}
+                  <h2 class="footer-column-heading {{ section.settings.block_heading_font }}">{{ block.settings.heading | default: menu.title | escape }}</h2>
+                {% else %}
+                  <div class="footer-column-heading footer-heading-spacer" aria-hidden="true"></div>
+                {% endif %}
+                <ul class="footer-menu-links">
+                  {% for link in menu.links %}
+                    <li><a href="{{ link.url }}" class="hover:text-scheme-accent">{{ link.title | escape }}</a></li>
+                  {% endfor %}
+                </ul>
               {%- when 'social_media' -%}
-                {% assign social_style = settings.social_style %}
-                <div>
-                  {%- if block.settings.show_social -%}
-                    <div class="footer-social-block text-right">
-                      {% render 'social-icons',
-                        social_style: social_style,
-                        link_class: 'mb-1',
-                        section_color: section_color
-                      %}
+                {% if block.settings.social_title != blank %}
+                  <h2 class="footer-column-heading {{ section.settings.block_heading_font }}">{{ block.settings.social_title | escape }}</h2>
+                {% else %}
+                  <div class="footer-column-heading footer-heading-spacer" aria-hidden="true"></div>
+                {% endif %}
+                {% if block.settings.show_social %}
+                  {% if block.settings.social_menu != blank %}
+                    <ul class="footer-menu-links">
+                      {% for link in block.settings.social_menu.links %}
+                        <li><a href="{{ link.url }}" class="hover:text-scheme-accent">{{ link.title | escape }}</a></li>
+                      {% endfor %}
+                    </ul>
+                  {% else %}
+                    <div class="footer-social-block">
+                      {% render 'social-icons', social_style: settings.social_style, link_class: '', section_color: section_color %}
                     </div>
-                  {%- endif -%}
-                  {%- if block.settings.enable_follow_on_shop -%}
-                    <div class="{% if block.settings.show_social and block.settings.social_title != blank %}mt-3{% else %}mt-1{% endif %}">
-                      {{ shop | login_button: action: 'follow' }}
-                    </div>
-                  {%- endif -%}
-                </div>
+                  {% endif %}
+                {% endif %}
+                {% if block.settings.enable_follow_on_shop %}
+                  <div class="mt-3">{{ shop | login_button: action: 'follow' }}</div>
+                {% endif %}
+              {%- when 'newsletter' -%}
+                {%- assign newsletter_id = section.id | append: '-' | append: block.id -%}
+                {% render 'newsletter', section_color: section_color, text_size_class: 'text-base', section_title: block.settings.heading, subheading: block.settings.text, section_id: newsletter_id, compact: true, placeholder: block.settings.placeholder %}
             {%- endcase -%}
           </div>
         {%- endfor -%}
+        {% if section.settings.show_newsletter and newsletter_blocks.size == 0 %}
+          <div class="footer-column footer-column--newsletter{% if section.settings.newsletter_divider %} footer-newsletter-divider{% endif %}">
+            {% render 'newsletter', section_color: section_color, text_size_class: 'text-base', section_title: section.settings.newsletter_section_title, subheading: section.settings.newsletter_subheading, section_id: section.id, compact: true %}
+          </div>
+        {% endif %}
       </div>
     </div>
   {% endif %}
-
   <div>
-    <div class="px-section-horizontal-spacing py-section-vertical-spacing lg:flex lg:flex-wrap lg:items-center lg:justify-between">
-      <div class="mb-4 space-y-2 text-sm lg:mb-0 lg:flex-1">
+    <div class="footer-bottom px-section-horizontal-spacing">
+      <div class="space-y-2 text-sm text-center">
         <p class="text-center">
           &copy; {{ 'now' | date: '%Y' }},
           {{ shop.name | link_to: routes.root_url }}.
         </p>
-        <ul class="flex flex-wrap gap-1 text-sm [&>li:last-child]:after:content-none [&>li]:after:content-['\00B7']">
+        <ul class="flex flex-wrap justify-center gap-1 text-sm [&>li:last-child]:after:content-none [&>li]:after:content-['\00B7']">
           {%- if section.settings.show_policy_links -%}
             {%- for policy in shop.policies -%}
               {%- if policy != blank -%}
@@ -162,9 +136,9 @@
       </div>
       {% if section.settings.show_payment_icons %}
         {% unless shop.enabled_payment_types == empty %}
-          <div class="mb-4 md:mb-0 md:w-auto lg:flex-1">
+          <div class="text-center">
             <h2 class="sr-only">{{ 'general.payment.method' | t }}</h2>
-            <ul class="-mx-1 -mb-2 {% if country_selector or locale_selector %}lg:text-center{% else %}lg:text-right{% endif %}">
+            <ul class="-mx-1 -mb-2 text-center">
               {% for type in shop.enabled_payment_types %}
                 <li class="mx-1 mb-2 inline-block w-7">
                   {{ type | payment_type_svg_tag: class: 'icon' }}
@@ -175,7 +149,7 @@
         {% endunless %}
       {% endif %}
       {%- if country_selector or locale_selector -%}
-        <div class="mb-4 flex flex-wrap items-center justify-between lg:mb-0 lg:flex-1 lg:items-end lg:justify-end">
+        <div class="flex flex-wrap items-center justify-center">
           {%
             render 'localization-form',
             context: 'footer',
@@ -194,19 +168,34 @@
   </div>
 </footer>
 
-{% if settings.logo != blank %}
-  <style>
-    .footer-logo-image {
-      display: block;
-      max-width: {{ section.settings.logo_max_width }}px;
-    }
-  </style>
-{% endif %}
+{% style %}
+  .lovermine-footer { padding-top: var(--footer-padding-top); padding-bottom: var(--footer-padding-bottom); }
+  .footer-columns-wrapper { padding: 2rem var(--section-horizontal-spacing); }
+  .footer-top-border { border-top: 1px solid currentColor; }
+  .footer-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--footer-column-gap); max-width: var(--footer-max-width); margin-inline: auto; }
+  .footer-column { min-width: 0; overflow-wrap: anywhere; }
+  .footer-column-heading { min-height: 1.5em; margin-bottom: 1.25rem; font-size: 1em; }
+  .footer-column .footer-menu-links, .footer-column .footer-social-block ul { display: grid; gap: .65rem; list-style: none; padding: 0; margin: 0; }
+  .footer-column .footer-menu-links > li, .footer-column .footer-social-block ul > li { margin: 0; }
+  .footer-uppercase .footer-menu-links, .footer-uppercase .footer-social-block { text-transform: uppercase; }
+  .footer-column--newsletter { grid-column: 1 / -1; }
+  .footer-newsletter-divider { border-top: 1px solid currentColor; padding-top: var(--footer-column-gap); }
+  .footer-bottom { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+  @media (max-width: 479px) {
+    .footer-columns { grid-template-columns: minmax(0, 1fr); }
+    .footer-heading-spacer { display: none; }
+  }
+  @media (min-width: 1024px) {
+    .footer-columns { grid-template-columns: repeat(var(--footer-columns), minmax(0, 1fr)); }
+    .footer-column--newsletter { grid-column: span 2; }
+    .footer-newsletter-divider { border-top: 0; padding-top: 0; border-left: 1px solid currentColor; padding-left: var(--footer-column-gap); }
+  }
+{% endstyle %}
 
 {% schema %}
 {
   "name": "Footer",
-  "max_blocks": 5,
+  "max_blocks": 8,
   "settings": [
     {
       "type": "checkbox",
@@ -312,6 +301,62 @@
       "id": "color_scheme",
       "default": "scheme1",
       "label": "Color scheme"
+    },
+    {
+      "type": "header",
+      "content": "Column layout"
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "Maximum content width",
+      "min": 800,
+      "max": 1800,
+      "step": 50,
+      "unit": "px",
+      "default": 1400
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column spacing",
+      "min": 12,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "checkbox",
+      "id": "uppercase_links",
+      "label": "Uppercase menu and social links",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "newsletter_divider",
+      "label": "Show divider before newsletter",
+      "default": true
     }
   ],
   "blocks": [
@@ -369,7 +414,7 @@
     {
       "type": "menu",
       "name": "Menu",
-      "limit": 2,
+      "limit": 4,
       "settings": [
         {
           "type": "link_list",
@@ -383,6 +428,12 @@
           "id": "show_heading",
           "label": "Show heading",
           "default": true
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Custom heading",
+          "info": "Leave blank to use the menu title."
         }
       ]
     },
@@ -417,6 +468,37 @@
           "id": "enable_follow_on_shop",
           "default": true,
           "label": "Enable Follow on Shop"
+        },
+        {
+          "type": "link_list",
+          "id": "social_menu",
+          "label": "Custom social links menu",
+          "info": "Optional. Overrides links from theme settings and allows custom labels and ordering."
+        }
+      ]
+    },
+    {
+      "type": "newsletter",
+      "name": "Newsletter",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Sign up"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Sign up for letters from Lovermine.</p>"
+        },
+        {
+          "type": "text",
+          "id": "placeholder",
+          "label": "Email field placeholder",
+          "default": "Email address"
         }
       ]
     }
