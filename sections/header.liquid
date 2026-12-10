@@ -188,7 +188,8 @@
   endif
 -%}
 
-<div
+<data-island
+  x-data="Header"
   class="block"
   {% if section.settings.sticky_header %}
     data-sticky="true"
@@ -377,7 +378,7 @@
       </div>
     </nav>
   </header>
-</div>
+</data-island>
 
 {%- liquid
   if settings.enable_breadcrumbs
@@ -635,6 +636,10 @@
       "id": "dropdown_style",
       "options": [
         {
+          "value": "vertical",
+          "label": "Vertical dropdown"
+        },
+        {
           "value": "grid_with_border",
           "label": "Grid with border"
         },
@@ -643,7 +648,8 @@
           "label": "Columns"
         }
       ],
-      "label": "Style"
+      "label": "Style",
+      "default": "vertical"
     },
     {
       "type": "header",
@@ -676,27 +682,6 @@
       "id": "color_scheme",
       "default": "scheme1",
       "label": "Color scheme"
-    },
-    {
-      "type": "header",
-      "content": "Overlay Settings"
-    },
-    {
-      "type": "checkbox",
-      "id": "overlay_homepage",
-      "label": "Overlay header over home page"
-    },
-    {
-      "type": "color_scheme",
-      "id": "overlay_text_color_scheme",
-      "label": "Overlay text color scheme",
-      "info": "Only the text color from the scheme will be used",
-      "default": "scheme4"
-    },
-    {
-      "type": "image_picker",
-      "id": "overlay_logo",
-      "label": "Overlay logo image"
     }
   ]
 }
