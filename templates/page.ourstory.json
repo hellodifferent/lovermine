@@ -1,0 +1,86 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "white_space_jpA8U9": {
+      "type": "white-space",
+      "name": "White space",
+      "settings": {
+        "height": 15,
+        "hide_bottom_border_above": false,
+        "color_scheme": ""
+      }
+    },
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "horizontal_padding": "calc(var(--spacing-double) * 4)",
+        "content_width": "66.6667%",
+        "content_position": "lg:justify-start",
+        "color_scheme": "",
+        "override_header_footer_color_scheme": false
+      }
+    },
+    "left_image_and_text_yaz74w": {
+      "type": "left-image-and-text",
+      "name": "Left image and text",
+      "settings": {
+        "image": "shopify://shop_images/BIRDIETOP.1.png",
+        "title": "Lovermine",
+        "subtitle": "lov·er·mine /ˈlʌv.ə.maɪn/ noun",
+        "text": "<p>1. A term of endearment for someone loved and held dear.</p><p><em>“My darling, my Lovermine.”</em></p><p><br/></p><p>Lovermine is a term of endearment - a name for someone held dear. That same sentiment lies at the heart of the brand, with each piece designed to be treasured, worn and loved.</p><p>Founded by Catherine Thorbecke from her coastal home in Australia, Lovermine grew from years of working in the fashion industry and a desire to create intentional clothing with lasting presence. </p><p>Drawing inspiration from the beauty of the past, time-honoured craftsmanship and the quiet rhythms of life by the sea, Lovermine reimagines nostalgic silhouettes with a modern sensibility.</p>",
+        "color_scheme": ""
+      }
+    },
+    "white_space_bRXz8Y": {
+      "type": "white-space",
+      "name": "White space",
+      "settings": {
+        "height": 6,
+        "hide_bottom_border_above": false,
+        "color_scheme": ""
+      }
+    },
+    "rich_text_kkHMbc": {
+      "type": "rich-text",
+      "name": "Rich text",
+      "settings": {
+        "title": "",
+        "text": "<p>Delicate lacework, embroidery and hand crochet honour the artistry of making by hand, bringing depth and character to each piece.</p><p>A quiet rebellion against disposability, Lovermine embraces the idea of building a cherished wardrobe over time. Signature styles are revisited, appealing to those who find joy in collecting.</p><p>Natural and more sustainable fabrications are thoughtfully selected with an emphasis on quality, longevity and effortless wear. Lovermine is designed to move with you through everyday moments and faraway places; from languid days by the Mediterranean to slow mornings at home.</p>",
+        "text_alignment": "text-left",
+        "cta_link": "",
+        "cta_text": "",
+        "cta_style": "link",
+        "desktop_width": "half",
+        "desktop_alignment": "center",
+        "color_scheme": ""
+      }
+    },
+    "white_space_xDTVtT": {
+      "type": "white-space",
+      "disabled": true,
+      "name": "White space",
+      "settings": {
+        "height": 8,
+        "hide_bottom_border_above": false,
+        "color_scheme": ""
+      }
+    }
+  },
+  "order": [
+    "white_space_jpA8U9",
+    "main",
+    "left_image_and_text_yaz74w",
+    "white_space_bRXz8Y",
+    "rich_text_kkHMbc",
+    "white_space_xDTVtT"
+  ]
+}

@@ -1,0 +1,30 @@
+{% liquid
+  if template.name == 'product'
+    assign tag = 'h1'
+  else
+    assign tag = 'h2'
+  endif
+%}
+
+{% if template.name == 'product' %}
+  <style>
+    @media (max-width: 1023px) {
+      .product-block-area { padding-top: 0; }
+      .splide__arrow { width: 1.25rem; --icon-thickness: 1; }
+    }
+    @media (min-width: 1024px) {
+      .product-title-block { margin-top: 12rem; }
+    }
+  </style>
+{% endif %}
+<{{ tag }}
+  class="product-title-block font-heading break-word mt-2 text-heading-feature"
+  data-product-title
+  {{ block.shopify_attributes }}
+>
+  {%- if wrap_with_link -%}
+    <a href="{{ product.url }}">{{ product.title }}</a>
+  {%- else -%}
+    {{ product.title }}
+  {%- endif -%}
+</{{ tag }}>

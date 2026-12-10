@@ -1,0 +1,115 @@
+{% doc %}
+  @prompt
+    Create a reusable spacing/whitespace section block that can be added to any page including the homepage. It should have a customisable height setting (in pixels or using preset sizes like small, medium, large) so merchants can control the amount of vertical space between sections.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% liquid
+  assign spacer_height = block.settings.custom_height
+  if block.settings.height_mode == 'preset'
+    case block.settings.preset_size
+      when 'small'
+        assign spacer_height = 24
+      when 'medium'
+        assign spacer_height = 48
+      when 'large'
+        assign spacer_height = 96
+    endcase
+  endif
+%}
+
+{% style %}
+  .ai-spacer-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    height: {{ spacer_height }}px;
+    min-height: 1px;
+    pointer-events: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-spacer-{{ ai_gen_id }} {
+      width: 100%;
+      height: {{ spacer_height | times: 0.75 | round }}px;
+    }
+  }
+{% endstyle %}
+
+<div
+  class="ai-spacer-{{ ai_gen_id }}"
+  role="presentation"
+  aria-hidden="true"
+  {{ block.shopify_attributes }}
+></div>
+
+{% schema %}
+{
+  "name": "Spacing",
+  "settings": [
+    {
+      "type": "select",
+      "id": "height_mode",
+      "label": "Height type",
+      "options": [
+        {
+          "value": "preset",
+          "label": "Preset size"
+        },
+        {
+          "value": "custom",
+          "label": "Custom pixels"
+        }
+      ],
+      "default": "preset"
+    },
+    {
+      "type": "select",
+      "id": "preset_size",
+      "label": "Preset",
+      "options": [
+        {
+          "value": "small",
+          "label": "Small — 24px"
+        },
+        {
+          "value": "medium",
+          "label": "Medium — 48px"
+        },
+        {
+          "value": "large",
+          "label": "Large — 96px"
+        }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "range",
+      "id": "custom_height",
+      "label": "Custom height",
+      "min": 5,
+      "max": 300,
+      "step": 5,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    }
+  ],
+  "presets": [
+    {
+      "name": "Spacing"
+    }
+  ],
+  "tag": null,
+  "class": "spacing-block"
+}
+{% endschema %}

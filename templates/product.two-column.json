@@ -1,0 +1,117 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {
+            "text_size": "text-base"
+          }
+        },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {
+            "option_style": "drop_down",
+            "hide_option_labels": false,
+            "hide_sold_out_variants": false,
+            "hide_unavailable_variants": true
+          }
+        },
+        "quantity_selector": {
+          "type": "quantity_selector",
+          "settings": {}
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "enable_payment_button": true,
+            "show_pickup_availability": true,
+            "show_gift_card_recipient": false
+          }
+        },
+        "description": {
+          "type": "description",
+          "settings": {
+            "enable_collapsible_tabs": false,
+            "truncate_description": false,
+            "max_words": 30
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "price",
+        "variant_picker",
+        "quantity_selector",
+        "buy_buttons",
+        "description"
+      ],
+      "settings": {
+        "desktop_media_width": "one-half",
+        "desktop_media_position": "left",
+        "two_media_per_row": false,
+        "first_media_full_width": false,
+        "variant_media_behavior": "swap",
+        "always_show_product_featured_media_first": false,
+        "single_variant_mode": false,
+        "enable_variant_media": false,
+        "enable_image_zoom": false,
+        "enable_video_looping": false,
+        "enable_video_autoplay": true,
+        "max_width_of_content": "w-full",
+        "color_scheme": "",
+        "override_header_footer_color_scheme": false
+      }
+    },
+    "scrolling-text": {
+      "type": "scrolling-text",
+      "settings": {
+        "text": "Use this text to share information about your brand with your customers. Describe a product, share announcements, or welcome customers to your store.",
+        "link": "",
+        "mobile_text_scale": 3,
+        "desktop_text_scale": 7,
+        "font": "font-heading",
+        "speed": 180,
+        "direction": "normal",
+        "repeat_text": true,
+        "separator": "none",
+        "separator_repeats": 1,
+        "spacing_between_repeated_separators": "",
+        "color_scheme": ""
+      }
+    },
+    "related-products": {
+      "type": "related-products",
+      "settings": {
+        "heading": "You may also like",
+        "product_tile_type": "standard",
+        "products_limit_desktop": "4",
+        "products_limit_mobile": "4",
+        "products_per_row_desktop": "4",
+        "products_per_row_mobile": "2",
+        "enable_quick_buy": false,
+        "quick_buy_button_style": "theme-button",
+        "color_scheme": ""
+      }
+    }
+  },
+  "order": [
+    "main",
+    "scrolling-text",
+    "related-products"
+  ]
+}

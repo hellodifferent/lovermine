@@ -1,0 +1,41 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "menu": {
+      "type": "featured-navigation",
+      "settings": {
+        "menu": "footer",
+        "mobile_text_scale": 0,
+        "desktop_text_scale": 0,
+        "display": "list",
+        "paragraph_separator": "none",
+        "superscript": "none",
+        "text_alignment": "text-left",
+        "show_image_on_hover": true,
+        "color_scheme": "scheme1"
+      }
+    },
+    "main": {
+      "type": "main-page",
+      "settings": {
+        "horizontal_padding": "calc(var(--spacing-double) * 4)",
+        "content_width": "100%",
+        "content_position": "lg:justify-start",
+        "color_scheme": "",
+        "override_header_footer_color_scheme": false
+      }
+    }
+  },
+  "order": [
+    "menu",
+    "main"
+  ]
+}

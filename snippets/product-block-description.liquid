@@ -1,0 +1,121 @@
+{%- liquid
+  assign should_truncate = false
+
+  if truncate_description
+    assign truncated_description = product.description | strip_html | truncatewords: max_words, '[TRUNCATED]'
+
+    if truncated_description contains '[TRUNCATED]'
+      assign should_truncate = true
+      assign truncated_description = truncated_description | replace: '[TRUNCATED]', '&hellip;'
+    endif
+  endif
+-%}
+{%- if enable_collapsible_tabs or should_truncate -%}
+  {%- if enable_collapsible_tabs -%}
+    <div class="mt-8 no-js:hidden" {{ block.shopify_attributes }}>
+      {%- liquid
+        assign normalized_desc = product.description | replace: '<h2 data-mce-fragment="1">', '<h2>' | replace: '<h3 data-mce-fragment="1">', '<h2>' | replace: '<h4 data-mce-fragment="1">', '<h2>' | replace: '<h3>', '<h2>' | replace: '<h4>', '<h2>' | replace: '</h3>', '</h2>' | replace: '</h4>', '</h2>'
+        assign description_parts = normalized_desc | split: '<h2>'
+        assign counter = 1
+      -%}
+      {% for part in description_parts %}
+        {% unless part == blank %}
+          {% if part contains '</h2>' %}
+            {% liquid
+              assign part_parts = part | split: '</h2>'
+              assign heading_handle = part_parts.first | handle
+            %}
+            <data-island
+              class="{% if counter == 1 %}mt-8{% endif %} border-t border-b border-scheme-accent py-4"
+              x-data="{ open: false }"
+            >
+              <h2 class="text-heading-standard">
+                <button
+                  @click="open = !open"
+                  class="font-body flex w-full cursor-pointer items-center justify-between text-left"
+                  :aria-expanded="open ? true : 'false'"
+                >
+                  <div
+                    class="flex items-center text-base uppercase"
+                  >
+                    {{ part_parts.first }}
+                  </div>
+                  {%- if settings.accordion_icon == 'plus_minus' -%}
+                    <div
+                      class="inline-block h-4 w-4 shrink-0 origin-center transform transition"
+                      style="--icon-thickness: 1;"
+                      :class="{ 'rotate-180': open }"
+                    >
+                      {%- render 'icon-chevron-down' -%}
+                    </div>
+                  {%- else -%}
+                    <div
+                      class="flex h-4 w-4 shrink-0 items-center"
+                      x-show="!open"
+                    >
+                      {%- render 'icon-chevron-down' -%}
+                    </div>
+                    <div
+                      class="flex h-4 w-4 shrink-0 items-center"
+                      x-show="open"
+                      style="display: none;"
+                    >
+                      {%- render 'icon-chevron-up' -%}
+                    </div>
+                  {%- endif -%}
+                </button>
+              </h2>
+              <data-island
+                x-data="RTE"
+                class="rte py-4 text-left"
+                x-show="open"
+                style="display: none;"
+                id="{{ heading_handle }}"
+                on="idle"
+              >
+                {{ part_parts.last }}
+              </data-island>
+            </data-island>
+            {% assign counter = counter | plus: 1 %}
+          {% else %}
+            <data-island x-data="RTE" class="rte text-left">
+              {{ part }}
+            </data-island>
+          {% endif %}
+        {% endunless %}
+      {% endfor %}
+    </div>
+  {%- else -%}
+    <data-island
+      class="mt-8 no-js:hidden {{ block.shopify_attributes }}"
+      x-data="{ open: false }"
+    >
+      <data-island x-data="RTE" class="rte text-left" x-show="!open">
+        {{ truncated_description }}
+      </data-island>
+      <button
+        @click="open = !open"
+        x-show="!open"
+        :aria-expanded="open ? true : 'false'"
+        class="theme-link theme-link--no-arrow mt-4 inline-flex cursor-pointer items-center justify-center gap-1.5 hover:text-scheme-accent"
+      >
+        <span class="flex items-center">
+          {{- 'products.product.read_more' | t -}}
+        </span>
+        <span class="flex h-4 w-4 items-center">{%- render 'icon-plus' %}</span>
+      </button>
+      <div class="rte text-left" x-show="open" style="display: none;">
+        {{ product.description }}
+      </div>
+    </data-island>
+  {%- endif -%}
+  <noscript>
+    <div class="rte mt-8 text-left">
+      {{ product.description }}
+    </div>
+  </noscript>
+{%- else -%}
+  <data-island x-data="RTE" class="rte mt-8 text-left {{ block.shopify_attributes }}">
+    {{ product.description }}
+  </data-island>
+{%- endif -%}

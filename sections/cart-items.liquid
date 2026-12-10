@@ -1,0 +1,29 @@
+{%- assign section_color = 'scheme1' -%}
+<script>
+  (function() {
+    function applyCartPadding() {
+      var header = document.querySelector('[data-theme-header]');
+      if (!header) return false;
+      var h = header.getBoundingClientRect().height;
+      if (h <= 0) return false;
+      var el = document.getElementById('main-cart-items');
+      if (el) {
+        var extra = window.innerWidth >= 1024 ? '8rem' : 'var(--spacing)';
+        el.style.paddingTop = 'calc(' + h + 'px + ' + extra + ')';
+      }
+      return true;
+    }
+    var attempts = 0;
+    var timer = setInterval(function() {
+      if (applyCartPadding() || ++attempts >= 40) clearInterval(timer);
+    }, 50);
+    window.addEventListener('resize', applyCartPadding);
+  })();
+</script>
+<section
+  id="main-cart-items"
+  class="border-b-gridline border-gridline-color bg-scheme-background text-scheme-text"
+  data-color-scheme="{{ section_color }}"
+>
+  {% render 'cart-items' %}
+</section>

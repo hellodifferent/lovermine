@@ -1,0 +1,134 @@
+{% doc %}
+  @prompt
+    Update the existing “Media Split” content block to add an adjustable mobile image-stack setting. Let the merchant choose which image stacks first on mobile: the first image, the second image, or keep the current/default order. Preserve the existing desktop layout and all other block settings, and make the setting clearly labeled in the theme editor., add the 'indent image' option
+{% enddoc %}
+{% doc %}
+  @prompt
+    Update the existing Media Split block with a clearly labeled indent image option while preserving its existing settings and mobile image stack order setting.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .media-split-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+  }
+
+  .media-split-{{ ai_gen_id }}__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: {{ block.settings.gap }}px;
+  }
+
+  .media-split-{{ ai_gen_id }}__media {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    background: #f8f7f2;
+  }
+
+  .media-split-{{ ai_gen_id }}__media--indented {
+    margin-left: {{ block.settings.indent_amount }}%;
+    width: calc(100% - {{ block.settings.indent_amount }}%);
+  }
+
+  .media-split-{{ ai_gen_id }}__media img,
+  .media-split-{{ ai_gen_id }}__placeholder svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .media-split-{{ ai_gen_id }}__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1 / 1;
+    color: #af222f;
+  }
+
+  @media screen and (max-width: 749px) {
+    .media-split-{{ ai_gen_id }}__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .media-split-{{ ai_gen_id }}__media--indented {
+      margin-left: {{ block.settings.indent_amount }}%;
+      width: calc(100% - {{ block.settings.indent_amount }}%);
+    }
+
+    {% if block.settings.mobile_image_stack == 'second_first' %}
+      .media-split-{{ ai_gen_id }}__media:first-child { order: 2; }
+      .media-split-{{ ai_gen_id }}__media:last-child { order: 1; }
+    {% elsif block.settings.mobile_image_stack == 'first_first' %}
+      .media-split-{{ ai_gen_id }}__media:first-child { order: 1; }
+      .media-split-{{ ai_gen_id }}__media:last-child { order: 2; }
+    {% endif %}
+  }
+{% endstyle %}
+
+<div class="media-split-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="media-split-{{ ai_gen_id }}__grid">
+    {% assign media_images = '' | split: ',' %}
+    {% if block.settings.image_one != blank %}
+      {% assign media_images = media_images | concat: block.settings.image_one | compact %}
+    {% endif %}
+    {% if block.settings.image_two != blank %}
+      {% assign media_images = media_images | concat: block.settings.image_two | compact %}
+    {% endif %}
+    {% for image in media_images %}
+      {% assign image_position = forloop.index %}
+      {% assign image_is_indented = false %}
+      {% if block.settings.indent_image == 'first' and image_position == 1 %}
+        {% assign image_is_indented = true %}
+      {% elsif block.settings.indent_image == 'second' and image_position == 2 %}
+        {% assign image_is_indented = true %}
+      {% elsif block.settings.indent_image == 'both' %}
+        {% assign image_is_indented = true %}
+      {% endif %}
+      <div class="media-split-{{ ai_gen_id }}__media{% if image_is_indented %} media-split-{{ ai_gen_id }}__media--indented{% endif %}">
+        <img src="{{ image | image_url: width: 1600 }}" alt="{{ image.alt | escape }}" loading="lazy" width="{{ image.width }}" height="{{ image.height }}">
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Media split",
+  "settings": [
+    { "type": "image_picker", "id": "image_one", "label": "First image" },
+    { "type": "image_picker", "id": "image_two", "label": "Second image" },
+    { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "range", "id": "gap", "label": "Image gap", "min": 0, "max": 40, "step": 5, "unit": "px", "default": 0 },
+    {
+      "type": "select",
+      "id": "mobile_image_stack",
+      "label": "Mobile image stack order",
+      "options": [
+        { "value": "default", "label": "Default order" },
+        { "value": "first_first", "label": "First image first" },
+        { "value": "second_first", "label": "Second image first" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "indent_image",
+      "label": "Indent image",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "first", "label": "First image" },
+        { "value": "second", "label": "Second image" },
+        { "value": "both", "label": "Both images" }
+      ],
+      "default": "none"
+    },
+    { "type": "range", "id": "indent_amount", "label": "Indent amount", "min": 5, "max": 30, "step": 5, "unit": "%", "default": 10 }
+  ],
+  "presets": [{ "name": "Media split" }],
+  "tag": null,
+  "class": "media-split-block"
+}
+{% endschema %}

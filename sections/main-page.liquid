@@ -1,0 +1,179 @@
+{%- assign section_color = section.settings.color_scheme -%}
+{%- liquid
+  case section.settings.content_position
+    when 'lg:justify-center'
+      assign justify = 'center'
+    when 'lg:justify-end'
+      assign justify = 'flex-end'
+    else
+      assign justify = 'flex-start'
+  endcase
+-%}
+{% style %}
+  @media (max-width: 1023px) {
+    #main-page-content-{{ section.id }} {
+      padding-left: var(--section-horizontal-spacing-mobile) !important;
+      padding-right: var(--section-horizontal-spacing-mobile) !important;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    #main-page-content-{{ section.id }} {
+      display: flex;
+      justify-content: {{ justify }};
+    }
+    #page-content-inner-{{ section.id }} {
+      width: {{ section.settings.content_width }};
+    }
+  }
+{% endstyle %}
+<section
+  class="border-b-gridline border-gridline-color bg-scheme-background text-scheme-text"
+  data-color-scheme="{{ section_color }}"
+>
+  <div id="main-page-content-{{ section.id }}" class="px-section-horizontal-spacing py-section-vertical-spacing" style="padding-left: {{ section.settings.horizontal_padding }}; padding-right: {{ section.settings.horizontal_padding }};">
+  <script>
+    (function() {
+      {% if template.suffix == 'information-pages' %}
+        function applyInfoPadding() {
+          var header = document.querySelector('[data-theme-header]');
+          if (!header) return false;
+          var h = header.getBoundingClientRect().height;
+          if (h <= 0) return false;
+          var extra = window.innerWidth >= 1024 ? '8rem' : 'var(--spacing)';
+          var pt = 'calc(' + h + 'px + ' + extra + ')';
+          document.querySelectorAll('#MainContent .shopify-section').forEach(function(s, index) {
+            s.style.paddingTop = window.innerWidth >= 1024 || index === 0 ? pt : '0';
+          });
+          return true;
+        }
+        var _attempts = 0;
+        var _timer = setInterval(function() {
+          if (applyInfoPadding() || ++_attempts >= 40) clearInterval(_timer);
+        }, 50);
+        window.addEventListener('resize', applyInfoPadding);
+      {% else %}
+        function setPagePadding() {
+          var header = document.querySelector('[data-theme-header]');
+          var el = document.getElementById('main-page-content-{{ section.id }}');
+          if (header && el) {
+            var headerHeight = header.getBoundingClientRect().height;
+            if (headerHeight > 0) {
+              var extra = window.innerWidth >= 1024 ? '8rem' : 'var(--spacing)';
+              el.style.paddingTop = 'calc(' + headerHeight + 'px + ' + extra + ')';
+            }
+          }
+        }
+        document.addEventListener('DOMContentLoaded', setPagePadding);
+        window.addEventListener('resize', setPagePadding);
+      {% endif %}
+    })();
+  </script>
+    <div id="page-content-inner-{{ section.id }}">
+      <div class="mb-10{%- if section.settings.content_position == 'lg:justify-center' %} text-center{%- endif -%}">
+        <h1 class="font-heading break-word text-heading-feature page-title-block">
+          {{ page.title }}
+        </h1>
+      </div>
+      <data-island class="rte" x-data="RTE">
+        {{ page.content }}
+      </data-island>
+    </div>
+  </div>
+</section>
+
+{%- if section.settings.override_header_footer_color_scheme -%}
+  {%- render 'header-footer-color-scheme-override',
+    section_color: section_color
+  -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Pages",
+  "settings": [
+    {
+      "type": "select",
+      "id": "horizontal_padding",
+      "label": "Horizontal padding",
+      "options": [
+        {
+          "value": "var(--section-horizontal-spacing)",
+          "label": "Default"
+        },
+        {
+          "value": "var(--spacing)",
+          "label": "Medium"
+        },
+        {
+          "value": "var(--spacing-double)",
+          "label": "Large"
+        },
+        {
+          "value": "calc(var(--spacing-double) * 4)",
+          "label": "Extra large"
+        }
+      ],
+      "default": "var(--spacing-double)"
+    },
+    {
+      "type": "select",
+      "id": "content_width",
+      "label": "Desktop content width",
+      "options": [
+        {
+          "value": "50%",
+          "label": "One half"
+        },
+        {
+          "value": "66.6667%",
+          "label": "Two thirds"
+        },
+        {
+          "value": "100%",
+          "label": "Full"
+        }
+      ],
+      "default": "100%"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "Desktop content position",
+      "options": [
+        {
+          "value": "lg:justify-start",
+          "label": "Left"
+        },
+        {
+          "value": "lg:justify-center",
+          "label": "Center"
+        },
+        {
+          "value": "lg:justify-end",
+          "label": "Right"
+        }
+      ],
+      "default": "lg:justify-start",
+      "info": "Does not apply when desktop content width is set to full."
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "default": "scheme1",
+      "label": "Color scheme"
+    },
+    {
+      "type": "checkbox",
+      "id": "override_header_footer_color_scheme",
+      "label": "Use this color scheme for header and footer",
+      "info": "This will only apply to the page template",
+      "default": false
+    }
+  ]
+}
+{% endschema %}
