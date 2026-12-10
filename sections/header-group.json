@@ -33,12 +33,10 @@
         "show_all_navigation_links": true,
         "dropdown_heading_font": "font-body",
         "dropdown_text_align": "text-left",
-        "dropdown_style": "grid_with_border",
+        "dropdown_style": "vertical",
         "show_locale_selector": false,
         "show_country_selector": false,
-        "color_scheme": "scheme1",
-        "overlay_homepage": false,
-        "overlay_text_color_scheme": "scheme1"
+        "color_scheme": "scheme1"
       }
     }
   },
