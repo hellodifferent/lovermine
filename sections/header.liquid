@@ -1,16 +1,7 @@
 {%- liquid
   assign layout = section.settings.layout
   assign section_color = section.settings.color_scheme
-  assign overlay_text_color_scheme = section.settings.overlay_text_color_scheme
   assign show_icons = section.settings.show_icons
-
-  assign overlay_header = true
-
-  if section.settings.sticky_header
-    assign overlay_header_with_sticky = true
-  else
-    assign overlay_header_without_sticky = true
-  endif
 
   assign drop_down_flex_alignment = 'justify-center'
 
@@ -57,9 +48,6 @@
           assign logo_max_width_2x = section.settings.logo_max_width | times: 2
           assign logo_max_width_3x = section.settings.logo_max_width | times: 3
         %}
-        {%- unless overlay_header_without_sticky
-          and section.settings.overlay_logo != blank
-        -%}
           <img
             src="{{ logo | image_url: width: logo_max_width }}"
             srcset="
@@ -81,43 +69,8 @@
               sizes="{{ logo_max_width_mobile }}px"
             {% endif %}
             alt="{{ logo.alt | default: shop.name }}"
-            {% if overlay_header_with_sticky
-              and section.settings.overlay_logo != blank
-            %}
-              x-show="isStuck"
-              style="display: none;"
-            {% endif %}
           >
-        {% endunless %}
 
-        {% if overlay_header and section.settings.overlay_logo != blank %}
-          {% assign overlay_logo = section.settings.overlay_logo %}
-          <img
-            src="{{ overlay_logo | image_url: width: logo_max_width }}"
-            srcset="
-              {%- if logo_max_width != logo_max_width_mobile -%}
-                {{- overlay_logo | image_url: width: logo_max_width_mobile }} {{ logo_max_width_mobile }}w,
-                {{- overlay_logo | image_url: width: logo_max_width_mobile_2x }} {{ logo_max_width_mobile_2x }}w,
-                {{- overlay_logo | image_url: width: logo_max_width_mobile_3x }} {{ logo_max_width_mobile_3x }}w,
-              {%- endif -%}
-              {{- overlay_logo | image_url: width: logo_max_width }} {{ logo_max_width }}w,
-              {{- overlay_logo | image_url: width: logo_max_width_2x }} {{ logo_max_width_2x }}w,
-              {{- overlay_logo | image_url: width: logo_max_width_3x }} {{ logo_max_width_3x }}w
-            "
-            width="{{ overlay_logo.width }}"
-            height="{{ overlay_logo.height }}"
-            class="overlay-header-logo"
-            loading="eager"
-            {% if logo_max_width != logo_max_width_mobile %}
-              sizes="(min-width: 1024px) {{ logo_max_width }}px, {{ logo_max_width_mobile }}px"
-            {% else %}
-              sizes="{{ logo_max_width_mobile }}px"
-            {% endif %}
-            {% if overlay_header_with_sticky %}
-              x-show="!isStuck"
-            {% endif %}
-          >
-        {% endif %}
       </div>
     {% else %}
       {{ shop.name }}
@@ -235,86 +188,12 @@
   endif
 -%}
 
-{% if overlay_header %}
-  {% style %}
-    #{{ section.id }} {
-      --color-gridline: {{ section.settings.overlay_text_color_scheme.settings.text.rgb }};
-    }
-
-    {% if overlay_header_with_sticky %}
-      #{{ section.id }}.is-stuck {
-        --color-gridline: {{ section.settings.color_scheme.settings.text.rgb }};
-      }
-    {% endif %}
-
-    #{{ section.id }}[data-overlay-header="true"] header.bg-scheme-background {
-      background-color: transparent !important;
-    }
-
-    #{{ section.id }}:has(.no-js-focus-container:not([style*="display: none"])) header {
-      background-color: #F8F7F2 !important;
-    }
-
-    {% if template.name == 'product' %}
-      @media (max-width: 1023px) {
-        #{{ section.id }}[data-theme-header] {
-          position: relative !important;
-        }
-
-        #{{ section.id }} header {
-          background-color: #F8F7F2 !important;
-        }
-      }
-    {% endif %}
-
-    {% if template.name == 'index' %}
-      #{{ section.id }}:not(.is-stuck) header {
-        --color-scheme-text: 252, 251, 248;
-        color: rgb(252, 251, 248);
-      }
-      #{{ section.id }}:not(.is-stuck) header a img {
-        filter: brightness(0) invert(1) sepia(0.03) saturate(0.5) brightness(0.99);
-      }
-      #{{ section.id }}:not(.is-stuck) header nav:hover a img.overlay-header-logo {
-        filter: brightness(0) saturate(100%) invert(20%) sepia(61%) saturate(2741%) hue-rotate(333deg) brightness(87%) contrast(91%) !important;
-      }
-      #{{ section.id }}:not(.is-stuck) header nav:hover img {
-        filter: brightness(0) saturate(100%) invert(20%) sepia(61%) saturate(2741%) hue-rotate(333deg) brightness(87%) contrast(91%) !important;
-      }
-      #{{ section.id }}:not(.is-stuck):has(button[aria-expanded="true"]) header {
-        --color-scheme-text: 175, 34, 47;
-        color: rgb(175, 34, 47);
-      }
-      #{{ section.id }}:not(.is-stuck):has(button[aria-expanded="true"]) header a img {
-        filter: brightness(0) invert(0.5) sepia(1) saturate(4) hue-rotate(315deg) brightness(0.7);
-      }
-
-      @media (max-width: 1023px) {
-        #{{ section.id }}:not(.is-stuck)[data-overlay-header="true"] header {
-          background-color: transparent !important;
-        }
-
-        #{{ section.id }}.is-stuck header {
-          background-color: #F8F7F2 !important;
-        }
-      }
-    {% endif %}
-  {% endstyle %}
-{% endif %}
-
-<data-island
-  x-data="Header"
-  class="block{% if overlay_header %} absolute top-0 left-0 right-0 z-50{% endif %}"
-  :class="{ 'is-stuck' : isStuck }"
+<div
+  class="block"
   {% if section.settings.sticky_header %}
     data-sticky="true"
   {% endif %}
-  {% if overlay_header %}
-    data-overlay-header="true"
-  {% endif %}
   data-color-scheme="{{ section_color }}"
-  data-overlay-header-with-sticky="{{ overlay_header_with_sticky | default: false }}"
-  data-overlay-text-color-scheme="{{ overlay_text_color_scheme }}"
   id="{{ section.id }}"
   role="banner"
   data-theme-header
@@ -324,8 +203,8 @@
   {% endif %}
   <header
     x-ref="header"
-    class="relative z-10 text-scheme-text {% unless overlay_header %}border-b-gridline border-gridline-color bg-scheme-background{% endunless %}"
-    data-color-scheme="{%- if overlay_header_without_sticky -%}{{ overlay_text_color_scheme }}{%- else -%}{{ section_color }}{%- endif -%}"
+    class="relative z-10 text-scheme-text border-b-gridline border-gridline-color bg-scheme-background"
+    data-color-scheme="{{ section_color }}"
   >
     <nav
       class="relative hidden{% if settings.header_uppercase %} uppercase{% endif %}{% unless layout contains 'menu_drawer' %} lg:block{% endunless %}"
@@ -498,7 +377,7 @@
       </div>
     </nav>
   </header>
-</data-island>
+</div>
 
 {%- liquid
   if settings.enable_breadcrumbs
